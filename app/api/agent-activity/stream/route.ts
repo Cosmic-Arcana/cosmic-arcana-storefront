@@ -4,13 +4,13 @@ export const dynamic = 'force-dynamic';
 
 /** Passes the service's server-sent events straight through, with the viewer resolved here. */
 export async function GET(request: Request): Promise<Response> {
-  const userId = await resolveViewer();
-  if (!userId) {
+  const session = await resolveViewer();
+  if (!session) {
     return Response.json({ error: 'not signed in' }, { status: 401 });
   }
 
   const upstream = await fetch(agentActivityUrl('/stream'), {
-    headers: { 'x-user-id': userId, accept: 'text/event-stream' },
+    headers: { authorization: `Bearer ${session.accessToken}`, accept: 'text/event-stream' },
     signal: request.signal,
     cache: 'no-store',
   });
