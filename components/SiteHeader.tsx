@@ -1,10 +1,9 @@
 import Link from "next/link";
 
-import { auth0 } from "../lib/auth0";
+import { identitySession } from "../lib/identity-session";
 
 export async function SiteHeader() {
-  const session = await auth0.getSession().catch(() => null);
-  const signedIn = Boolean(session?.user?.sub);
+  const session = await identitySession().catch(() => null);
 
   const links = [
     { href: "/", label: "Reading" },
@@ -13,9 +12,7 @@ export async function SiteHeader() {
     { href: "/watch", label: "Watch preview" },
     { href: "/agent", label: "Agent activity" },
     { href: "/privacy", label: "Privacy" },
-    signedIn
-      ? { href: "/auth/logout", label: "Sign out" }
-      : { href: "/login", label: "Sign in" },
+    ...(!session ? [{ href: "/login", label: "Sign in" }] : []),
   ] as const;
 
   return (
@@ -33,6 +30,16 @@ export async function SiteHeader() {
             {link.label}
           </Link>
         ))}
+        {session ? (
+          <form action="/api/auth/logout" method="post">
+            <button
+              className="text-amber-100 underline-offset-4 hover:underline"
+              type="submit"
+            >
+              Sign out
+            </button>
+          </form>
+        ) : null}
       </nav>
     </header>
   );

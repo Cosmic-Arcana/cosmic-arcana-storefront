@@ -7,7 +7,7 @@ export default function PrivacyPage() {
         content and may be special-category data. NASA does not receive your questions.
       </p>
       <p>
-        Auth0 processes sign-in. Retention, DSR, and DPIA are owner decisions (`docs/context/gaps.md`
+        Identity service processes sign-in. Retention, DSR, and DPIA are owner decisions (`docs/context/gaps.md`
         Q5, `docs/audit/owner-blocked.md`).
       </p>
     </main>
