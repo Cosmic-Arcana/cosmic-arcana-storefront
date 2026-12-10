@@ -51,19 +51,15 @@ export const readingsView = (
   return { kind: "list", items: page.items };
 };
 
-export const fetchHistoryPage = async (userId: string): Promise<SpreadHistoryPageV1> => {
+export const fetchHistoryPage = async (accessToken: string): Promise<SpreadHistoryPageV1> => {
   const base = historyBaseUrl();
   if (!base) {
     throw new Error("HISTORY_BASE_URL is not set");
   }
-  const headers: Record<string, string> = { accept: "application/json" };
-  const internal = process.env.INTERNAL_SERVICE_TOKEN;
-  if (internal) {
-    headers["x-internal-token"] = internal;
-  }
-  const response = await fetch(`${base}/users/${userId}/spread-history`, {
-    headers,
+  const response = await fetch(`${base}/spread-history`, {
+    headers: { accept: "application/json", authorization: `Bearer ${accessToken}` },
     cache: "no-store",
+    signal: AbortSignal.timeout(Number(process.env.HISTORY_TIMEOUT_MS ?? 5_000)),
   });
   if (!response.ok) {
     throw new Error(`history ${response.status}`);
@@ -90,23 +86,25 @@ export type ReadingDetailView =
  */
 export const resolveReadingDetail = async ({
   userId,
+  accessToken,
   spreadId,
   configured,
   loadPage,
 }: {
   userId: string | null;
+  accessToken: string | null;
   spreadId: string;
   configured: boolean;
-  loadPage: (userId: string) => Promise<SpreadHistoryPageV1>;
+  loadPage: (accessToken: string) => Promise<SpreadHistoryPageV1>;
 }): Promise<ReadingDetailView> => {
-  if (!userId) {
+  if (!userId || !accessToken) {
     return { kind: "signed-out" };
   }
   if (!configured) {
     return { kind: "unconfigured" };
   }
   try {
-    const page = await loadPage(userId);
+    const page = await loadPage(accessToken);
     const item = itemBySpreadId(page, spreadId);
     return item ? { kind: "ready", item } : { kind: "missing" };
   } catch (cause) {

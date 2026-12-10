@@ -1,32 +1,20 @@
 import type { AgentActivityFeedV1 } from '@cosmic-arcana/sdk';
 
-import { auth0 } from './auth0';
+import { identitySession } from './identity-session';
 
 const MCP_SERVICE_URL = process.env.MCP_SERVICE_URL ?? 'http://127.0.0.1:3003';
 
 /**
- * The dashboard only ever shows the signed-in user their own agent's activity, so the user id is
- * resolved here from the session and never accepted from the browser.
- *
- * DEV_USER exists so the dashboard can be opened without an Auth0 tenant; it is ignored in
- * production.
+ * The dashboard forwards the Identity access token; the MCP service validates it and derives the
+ * viewer from `sub` instead of trusting an id supplied by the BFF.
  */
-export const resolveViewer = async (): Promise<string | null> => {
-  const session = await auth0.getSession();
-  if (session?.user?.sub) {
-    return session.user.sub;
-  }
-  if (process.env.NODE_ENV !== 'production' && process.env.AGENT_DASHBOARD_DEV_USER) {
-    return process.env.AGENT_DASHBOARD_DEV_USER;
-  }
-  return null;
-};
+export const resolveViewer = identitySession;
 
 export const agentActivityUrl = (path: string): string => `${MCP_SERVICE_URL}/agent-activity${path}`;
 
-export const fetchFeed = async (userId: string): Promise<AgentActivityFeedV1> => {
+export const fetchFeed = async (accessToken: string): Promise<AgentActivityFeedV1> => {
   const response = await fetch(agentActivityUrl(''), {
-    headers: { 'x-user-id': userId },
+    headers: { authorization: `Bearer ${accessToken}` },
     cache: 'no-store',
   });
   if (!response.ok) {

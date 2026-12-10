@@ -72,6 +72,7 @@ describe("resolveReadingDetail", () => {
   it("asks the visitor to sign in when there is no user", async () => {
     const view = await resolveReadingDetail({
       userId: null,
+      accessToken: null,
       spreadId,
       configured: true,
       loadPage: async () => page,
@@ -83,6 +84,7 @@ describe("resolveReadingDetail", () => {
     let called = false;
     const view = await resolveReadingDetail({
       userId: "u",
+      accessToken: "token",
       spreadId,
       configured: false,
       loadPage: async () => {
@@ -97,6 +99,7 @@ describe("resolveReadingDetail", () => {
   it("returns the reading when the history holds it", async () => {
     const view = await resolveReadingDetail({
       userId: "u",
+      accessToken: "token",
       spreadId,
       configured: true,
       loadPage: async () => page,
@@ -108,6 +111,7 @@ describe("resolveReadingDetail", () => {
   it("separates a reading that is not in the history from a failure", async () => {
     const missing = await resolveReadingDetail({
       userId: "u",
+      accessToken: "token",
       spreadId: "22222222-2222-4222-8222-222222222222",
       configured: true,
       loadPage: async () => page,
@@ -116,6 +120,7 @@ describe("resolveReadingDetail", () => {
 
     const failed = await resolveReadingDetail({
       userId: "u",
+      accessToken: "token",
       spreadId,
       configured: true,
       loadPage: async () => {
