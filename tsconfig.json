@@ -6,6 +6,7 @@
     "skipLibCheck": true,
     "strict": true,
     "noEmit": true,
+    "baseUrl": ".",
     // node --test --experimental-strip-types resolves sibling tests by their real .ts path
     "allowImportingTsExtensions": true,
     "esModuleInterop": true,
