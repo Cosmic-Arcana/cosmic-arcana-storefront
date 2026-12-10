@@ -12,9 +12,9 @@ export const metadata = {
 };
 
 export default async function AgentActivityPage() {
-  const userId = await resolveViewer();
+  const session = await resolveViewer();
 
-  if (!userId) {
+  if (!session) {
     return (
       <main id="main" className="mx-auto max-w-xl p-10">
         <h1 className="text-2xl font-semibold tracking-tight">Agent activity</h1>
@@ -34,7 +34,7 @@ export default async function AgentActivityPage() {
   let feed: AgentActivityFeedV1 = { sessions: [], events: [] };
   let unreachable: string | null = null;
   try {
-    feed = await fetchFeed(userId);
+    feed = await fetchFeed(session.accessToken);
   } catch (error) {
     // The dashboard is a view of another service; it degrades instead of failing the page.
     unreachable = (error as Error).message;

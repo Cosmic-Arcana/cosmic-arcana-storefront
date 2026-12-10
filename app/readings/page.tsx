@@ -1,6 +1,6 @@
-import { auth0 } from "../../lib/auth0";
 import { fetchHistoryPage, historyBaseUrl, readingsView } from "../../lib/history";
 import { resolveSpreadUserId } from "../../lib/spread-user";
+import { identitySession } from "../../lib/identity-session";
 
 export const dynamic = "force-dynamic";
 
@@ -10,8 +10,8 @@ export const metadata = {
 };
 
 export default async function ReadingsPage() {
-  const session = await auth0.getSession().catch(() => null);
-  const userId = resolveSpreadUserId(session?.user?.sub);
+  const session = await identitySession().catch(() => null);
+  const userId = resolveSpreadUserId(session?.subject);
 
   if (!userId) {
     return (
@@ -38,7 +38,7 @@ export default async function ReadingsPage() {
 
   let view;
   try {
-    view = readingsView(await fetchHistoryPage(userId), null);
+    view = readingsView(await fetchHistoryPage(session!.accessToken), null);
   } catch (cause) {
     view = readingsView(null, cause instanceof Error ? cause.message : "history failed");
   }

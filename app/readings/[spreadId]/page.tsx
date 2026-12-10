@@ -1,9 +1,9 @@
 import Link from "next/link";
 
 import { SoftDeleteButton } from "../../../components/SoftDeleteButton";
-import { auth0 } from "../../../lib/auth0";
 import { fetchHistoryPage, historyBaseUrl, resolveReadingDetail } from "../../../lib/history";
 import { resolveSpreadUserId } from "../../../lib/spread-user";
+import { identitySession } from "../../../lib/identity-session";
 
 export const dynamic = "force-dynamic";
 
@@ -18,10 +18,11 @@ export default async function ReadingDetailPage({
   params: Promise<{ spreadId: string }>;
 }) {
   const { spreadId } = await params;
-  const session = await auth0.getSession().catch(() => null);
+  const session = await identitySession().catch(() => null);
 
   const view = await resolveReadingDetail({
-    userId: resolveSpreadUserId(session?.user?.sub),
+    userId: resolveSpreadUserId(session?.subject),
+    accessToken: session?.accessToken ?? null,
     spreadId,
     configured: Boolean(historyBaseUrl()),
     loadPage: fetchHistoryPage,
