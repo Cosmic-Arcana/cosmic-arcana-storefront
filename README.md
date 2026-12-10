@@ -2,7 +2,7 @@
 
 The face of Cosmic Arcana: the web application users interact with, and the Backend-for-Frontend (BFF) that stands between them and the rest of the system.
 
-Gaps vs a finished product (auth not wired to readings, GDPR pages): `docs/completeness-audit.md` in the workspace.
+Further product gaps (including GDPR pages): `docs/completeness-audit.md` in the workspace.
 
 ## The idea
 
@@ -98,7 +98,7 @@ The storefront is responsible for making the line between fiction and fact obvio
 
 The Next.js API layer is the **only** API the frontend talks to. It exists exclusively for this frontend and is shaped around what the screens need, not around how the internal services are organized.
 
-- **Authentication** — identifies the user before anything reaches the internal services.
+- **Authentication** — signs users in through Identity, keeps its access/refresh tokens in HttpOnly cookies, and forwards the access token to resource services.
 - **Commands** — translates user actions ("ask a question", "draw cards") into commands for the command layer.
 - **Queries** — reads finished readings and history from the read model, already shaped for the UI.
 - **Correlation** — every user action starts its story here. The BFF assigns the correlation id that follows the request through every service, so a single reading can be traced end to end.
