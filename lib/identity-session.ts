@@ -1,6 +1,8 @@
 import { cookies } from "next/headers";
 import { decodeJwt } from "jose";
-import type { ResponseCookies } from "next/server";
+import type { NextResponse } from "next/server";
+
+type ResponseCookies = NextResponse["cookies"];
 
 export const IDENTITY_ACCESS_COOKIE = "identity_access_token";
 export const IDENTITY_REFRESH_COOKIE = "identity_refresh_token";

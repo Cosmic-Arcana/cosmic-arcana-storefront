@@ -125,10 +125,10 @@ const isPreDispatchConnectionFailure = (error: unknown): boolean => {
   if (!error || typeof error !== "object") return false;
   const record = error as { code?: unknown; message?: unknown };
   const retryableCodes = ["ECONNREFUSED", "EHOSTUNREACH", "ENETUNREACH", "ENOTFOUND"];
+  const message = typeof record.message === "string" ? record.message : "";
   return (
     retryableCodes.includes(String(record.code)) ||
-    (typeof record.message === "string" &&
-      retryableCodes.some((code) => record.message!.includes(code)))
+    retryableCodes.some((code) => message.includes(code))
   );
 };
 

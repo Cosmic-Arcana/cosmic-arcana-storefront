@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import { parseSpreadDetailsV1, type SpreadDetailsV1 } from "@cosmic-arcana/sdk";
+import { parseSpreadDetailsV1, type SpreadDetailsV1 } from "@cosmic-arcana/contracts";
 
 import type { SceneCard } from "./ArcanaScene";
 import { askFailureMessage, type AskOutcome } from "../lib/ask-failure";
