@@ -13,7 +13,11 @@ export class UpstreamError extends Error {
   readonly failure: UpstreamFailure;
   readonly upstreamStatus: number | null;
 
-  constructor(upstream: UpstreamName, failure: UpstreamFailure, upstreamStatus: number | null = null) {
+  constructor(
+    upstream: UpstreamName,
+    failure: UpstreamFailure,
+    upstreamStatus: number | null = null,
+  ) {
     super(`${upstream} ${failure}`);
     this.name = "UpstreamError";
     this.upstream = upstream;
@@ -50,12 +54,16 @@ export const upstreamFetch = async (
   try {
     return await fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
   } catch (cause) {
-    const timedOut = cause instanceof Error && (cause.name === "TimeoutError" || cause.name === "AbortError");
+    const timedOut =
+      cause instanceof Error && (cause.name === "TimeoutError" || cause.name === "AbortError");
     throw new UpstreamError(name, timedOut ? "timeout" : "unreachable");
   }
 };
 
-export const readUpstreamJson = async (name: UpstreamName, response: Response): Promise<unknown> => {
+export const readUpstreamJson = async (
+  name: UpstreamName,
+  response: Response,
+): Promise<unknown> => {
   try {
     return await response.json();
   } catch {

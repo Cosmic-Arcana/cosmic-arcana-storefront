@@ -37,12 +37,18 @@ describe("decideLink", () => {
   });
 
   it("never links when the signing-in account has an unverified email", () => {
-    const decision = decideLink({ current: google({ email_verified: false }), candidates: [github()] });
+    const decision = decideLink({
+      current: google({ email_verified: false }),
+      candidates: [github()],
+    });
     assert.deepEqual(decision, { link: false, reason: "email not verified" });
   });
 
   it("never links to a candidate with an unverified email", () => {
-    const decision = decideLink({ current: google(), candidates: [github({ email_verified: false })] });
+    const decision = decideLink({
+      current: google(),
+      candidates: [github({ email_verified: false })],
+    });
     assert.deepEqual(decision, { link: false, reason: "no other verified account" });
   });
 
@@ -60,18 +66,28 @@ describe("decideLink", () => {
   });
 
   it("leaves accounts alone when more than one other account matches", () => {
-    const other = github({ user_id: "github|43", identities: [{ provider: "github", user_id: "43" }] });
+    const other = github({
+      user_id: "github|43",
+      identities: [{ provider: "github", user_id: "43" }],
+    });
     const decision = decideLink({ current: google(), candidates: [github(), other] });
     assert.deepEqual(decision, { link: false, reason: "more than one other account" });
   });
 
   it("does nothing for an account that is already linked", () => {
     const linked = google({ identities: [...google().identities, github().identities[0]] });
-    assert.deepEqual(decideLink({ current: linked, candidates: [github()] }), { link: false, reason: "already linked" });
+    assert.deepEqual(decideLink({ current: linked, candidates: [github()] }), {
+      link: false,
+      reason: "already linked",
+    });
   });
 
   it("does not link a database or other connection", () => {
-    const password = google({ identities: [{ provider: "auth0", user_id: "7", connection: "Username-Password-Authentication" }] });
+    const password = google({
+      identities: [
+        { provider: "auth0", user_id: "7", connection: "Username-Password-Authentication" },
+      ],
+    });
     assert.deepEqual(decideLink({ current: password, candidates: [github()] }), {
       link: false,
       reason: "provider not linkable",
@@ -79,16 +95,26 @@ describe("decideLink", () => {
   });
 
   it("ignores a candidate of the same provider", () => {
-    const sameProvider = google({ user_id: "google-oauth2|8", identities: [{ provider: "google-oauth2", user_id: "8" }] });
+    const sameProvider = google({
+      user_id: "google-oauth2|8",
+      identities: [{ provider: "google-oauth2", user_id: "8" }],
+    });
     assert.equal(decideLink({ current: google(), candidates: [sameProvider] }).link, false);
   });
 
   it("ignores a candidate with a different email", () => {
-    assert.equal(decideLink({ current: google(), candidates: [github({ email: "someone@else.com" })] }).link, false);
+    assert.equal(
+      decideLink({ current: google(), candidates: [github({ email: "someone@else.com" })] }).link,
+      false,
+    );
   });
 });
 
-const secrets = { MANAGEMENT_API_DOMAIN: "tenant.eu.auth0.com", MANAGEMENT_API_CLIENT_ID: "id", MANAGEMENT_API_CLIENT_SECRET: "secret" };
+const secrets = {
+  MANAGEMENT_API_DOMAIN: "tenant.eu.auth0.com",
+  MANAGEMENT_API_CLIENT_ID: "id",
+  MANAGEMENT_API_CLIENT_SECRET: "secret",
+};
 
 const harness = ({ candidates = [], failLink = false, failToken = false } = {}) => {
   const requests = [];
@@ -96,7 +122,11 @@ const harness = ({ candidates = [], failLink = false, failToken = false } = {}) 
   const cache = new Map();
   const fetchImpl = async (url, init = {}) => {
     const { pathname } = new URL(url);
-    requests.push({ pathname, method: init.method ?? "GET", body: init.body ? JSON.parse(init.body) : undefined });
+    requests.push({
+      pathname,
+      method: init.method ?? "GET",
+      body: init.body ? JSON.parse(init.body) : undefined,
+    });
     if (pathname === "/oauth/token") {
       return failToken
         ? { ok: false, status: 401, json: async () => ({}) }
@@ -105,10 +135,15 @@ const harness = ({ candidates = [], failLink = false, failToken = false } = {}) 
     if (pathname === "/api/v2/users-by-email") {
       return { ok: true, json: async () => candidates };
     }
-    return failLink ? { ok: false, status: 500, json: async () => ({}) } : { ok: true, json: async () => [] };
+    return failLink
+      ? { ok: false, status: 500, json: async () => ({}) }
+      : { ok: true, json: async () => [] };
   };
   const api = {
-    cache: { get: (key) => (cache.has(key) ? { value: cache.get(key) } : undefined), set: (key, value) => cache.set(key, value) },
+    cache: {
+      get: (key) => (cache.has(key) ? { value: cache.get(key) } : undefined),
+      set: (key, value) => cache.set(key, value),
+    },
     authentication: { setPrimaryUser: (id) => events.push(["setPrimaryUser", id]) },
     access: { deny: (reason) => events.push(["deny", reason]) },
   };
@@ -121,7 +156,9 @@ describe("the Action", () => {
     await handle({ user: google(), secrets }, api, { fetchImpl });
 
     assert.deepEqual(events, [["setPrimaryUser", "github|42"]]);
-    const link = requests.find((request) => request.method === "POST" && request.pathname.endsWith("/identities"));
+    const link = requests.find(
+      (request) => request.method === "POST" && request.pathname.endsWith("/identities"),
+    );
     assert.equal(link.pathname, "/api/v2/users/github%7C42/identities");
     assert.deepEqual(link.body, { provider: "google-oauth2", user_id: "7" });
   });
@@ -131,7 +168,9 @@ describe("the Action", () => {
     await handle({ user: github(), secrets }, api, { fetchImpl });
 
     assert.deepEqual(events, []);
-    const link = requests.find((request) => request.method === "POST" && request.pathname.endsWith("/identities"));
+    const link = requests.find(
+      (request) => request.method === "POST" && request.pathname.endsWith("/identities"),
+    );
     assert.equal(link.pathname, "/api/v2/users/github%7C42/identities");
     assert.deepEqual(link.body, { provider: "google-oauth2", user_id: "7" });
   });
@@ -156,14 +195,20 @@ describe("the Action", () => {
   });
 
   it("denies the login if the link fails after the primary user was switched", async () => {
-    const { events, fetchImpl, api } = harness({ candidates: [github(), google()], failLink: true });
+    const { events, fetchImpl, api } = harness({
+      candidates: [github(), google()],
+      failLink: true,
+    });
     await handle({ user: google(), secrets }, api, { fetchImpl });
     assert.deepEqual(events[0], ["setPrimaryUser", "github|42"]);
     assert.equal(events[1][0], "deny");
   });
 
   it("leaves accounts separate and the login alone when the link fails without a switch", async () => {
-    const { events, fetchImpl, api } = harness({ candidates: [github(), google()], failLink: true });
+    const { events, fetchImpl, api } = harness({
+      candidates: [github(), google()],
+      failLink: true,
+    });
     await handle({ user: github(), secrets }, api, { fetchImpl });
     assert.deepEqual(events, []);
   });

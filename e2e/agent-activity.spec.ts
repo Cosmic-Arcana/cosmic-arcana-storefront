@@ -25,10 +25,14 @@ test.describe("Feature: the user can watch what an agent does on their behalf", 
     await page.goto("/agent");
 
     await expect(page.getByRole("button", { name: new RegExp(agent) })).toBeVisible();
-    const called = page.locator('[data-event-kind="tool.called"]', { hasText: "get_previous_readings" });
+    const called = page.locator('[data-event-kind="tool.called"]', {
+      hasText: "get_previous_readings",
+    });
     await expect(called.first()).toBeVisible();
     await expect(
-      page.locator('[data-event-kind="tool.completed"]', { hasText: "get_previous_readings" }).first(),
+      page
+        .locator('[data-event-kind="tool.completed"]', { hasText: "get_previous_readings" })
+        .first(),
     ).toBeVisible();
 
     await called.first().getByText("request and response").click();
@@ -97,7 +101,9 @@ test.describe("Feature: the user can watch what an agent does on their behalf", 
     page,
     request,
   }) => {
-    const response = await request.get(`/api/agent-activity?userId=someone-else&x-user-id=someone-else`);
+    const response = await request.get(
+      `/api/agent-activity?userId=someone-else&x-user-id=someone-else`,
+    );
     expect(response.ok()).toBe(true);
     const feed = await response.json();
     for (const session of feed.sessions) {

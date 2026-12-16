@@ -10,7 +10,10 @@ export const metadata = {
 
 export default function WatchPage() {
   return (
-    <main id="main" className="flex min-h-screen flex-col items-center justify-center gap-6 bg-[#05010d] p-8">
+    <main
+      id="main"
+      className="flex min-h-screen flex-col items-center justify-center gap-6 bg-[#05010d] p-8"
+    >
       <h1 className="text-2xl font-semibold text-[#f5f3ff]">Watch preview</h1>
       <p className="max-w-md text-center text-sm text-[#e4e4e7]">
         Preview only. Watch platforms are not chosen yet. This is the same 3D scene clipped to a

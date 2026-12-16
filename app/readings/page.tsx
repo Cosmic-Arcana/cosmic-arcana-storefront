@@ -1,16 +1,6 @@
-import { randomUUID } from "node:crypto";
-
-import Link from "next/link";
-import { redirect } from "next/navigation";
-import type { SpreadHistoryPageV1 } from "@cosmic-arcana/sdk";
-
-import { auth0 } from "../../lib/auth0";
-import { recordPageFailure } from "../../lib/bff";
-import { cardLabel } from "../../lib/card-label";
-import { formatReadingDate } from "../../lib/format-date";
 import { fetchHistoryPage, historyBaseUrl, readingsView } from "../../lib/history";
 import { resolveSpreadUserId } from "../../lib/spread-user";
-import { UpstreamError } from "../../lib/upstream";
+import { identitySession } from "../../lib/identity-session";
 
 export const dynamic = "force-dynamic";
 
@@ -19,30 +9,20 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-const MAX_CURSOR_CHARS = 512;
-
-export default async function ReadingsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ cursor?: string | string[] }>;
-}) {
-  const { cursor: rawCursor } = await searchParams;
-  const cursor =
-    typeof rawCursor === "string" && rawCursor.length > 0 && rawCursor.length <= MAX_CURSOR_CHARS
-      ? rawCursor
-      : null;
-
-  const session = await auth0.getSession().catch(() => null);
-  const userId = resolveSpreadUserId(session?.user?.sub);
+export default async function ReadingsPage() {
+  const session = await identitySession().catch(() => null);
+  const userId = resolveSpreadUserId(session?.subject);
 
   if (!userId) {
     return (
       <main id="main" className="mx-auto max-w-xl p-10">
         <h1 className="text-2xl font-semibold">Saved readings</h1>
-        <p className="mt-3 text-sm text-[#e4e4e7]">Sign in to see readings stored for your account.</p>
-        <Link className="mt-6 inline-block rounded-md bg-violet-600 px-4 py-2 text-sm" href="/login">
+        <p className="mt-3 text-sm text-[#e4e4e7]">
+          Sign in to see readings stored for your account.
+        </p>
+        <a className="mt-6 inline-block rounded-md bg-violet-600 px-4 py-2 text-sm" href="/login">
           Sign in
-        </Link>
+        </a>
       </main>
     );
   }
@@ -58,30 +38,19 @@ export default async function ReadingsPage({
     );
   }
 
-  const correlationId = randomUUID();
-  let page: SpreadHistoryPageV1 | null = null;
-  let failure: string | null = null;
+  let view;
   try {
-    page = await fetchHistoryPage(userId, { cursor, correlationId });
+    view = readingsView(await fetchHistoryPage(session!.accessToken), null);
   } catch (cause) {
-    // A cursor that history refuses is a stale or tampered link: start again from the newest.
-    if (cursor && cause instanceof UpstreamError && cause.upstreamStatus === 400) {
-      redirect("/readings");
-    }
-    failure = recordPageFailure(correlationId, "/readings", cause);
+    view = readingsView(null, cause instanceof Error ? cause.message : "history failed");
   }
-  const view = readingsView(page, failure);
 
   return (
     <main id="main" className="mx-auto max-w-xl space-y-4 p-10">
       <h1 className="text-2xl font-semibold">Saved readings</h1>
       {view.kind === "empty" ? (
         <p data-testid="readings-empty" className="text-sm text-[#e4e4e7]">
-          No saved readings yet.{" "}
-          <Link href="/" className="text-amber-100 underline underline-offset-4">
-            Ask your first question
-          </Link>
-          .
+          No saved readings yet. Ask on the reading page first.
         </p>
       ) : null}
       {view.kind === "error" ? (
@@ -93,37 +62,16 @@ export default async function ReadingsPage({
         <ul data-testid="readings-list" className="space-y-3">
           {view.items.map((item) => (
             <li key={item.spreadId}>
-              <Link
+              <a
                 href={`/readings/${item.spreadId}`}
-                className="block rounded-lg border border-violet-500/30 p-4 hover:border-violet-400"
+                className="block rounded-lg border border-violet-500/30 p-3 text-sm text-amber-100 underline-offset-4 hover:underline"
               >
-                <span className="block text-xs text-[#d4d4d8]">{formatReadingDate(item.createdAt)}</span>
-                <span className="mt-1 line-clamp-2 block text-sm text-amber-100">{item.question}</span>
-                <span className="mt-2 block text-xs text-[#d4d4d8]">
-                  {item.cards
-                    .map((card) => `${cardLabel(card.cardId)}${card.reversed ? " (reversed)" : ""}`)
-                    .join(" · ")}
-                </span>
-              </Link>
+                {item.createdAt || item.spreadId}
+              </a>
             </li>
           ))}
         </ul>
       ) : null}
-      <nav aria-label="Pages of readings" className="flex gap-6 text-sm">
-        {cursor ? (
-          <Link className="text-amber-100 underline underline-offset-4" href="/readings">
-            Newest readings
-          </Link>
-        ) : null}
-        {page?.nextCursor ? (
-          <Link
-            className="text-amber-100 underline underline-offset-4"
-            href={`/readings?cursor=${encodeURIComponent(page.nextCursor)}`}
-          >
-            Older readings
-          </Link>
-        ) : null}
-      </nav>
     </main>
   );
 }

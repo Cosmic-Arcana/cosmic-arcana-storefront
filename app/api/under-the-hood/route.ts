@@ -18,8 +18,8 @@ export async function GET() {
     questionLogged: false,
   };
 
-  const userId = await resolveViewer();
-  if (!userId) {
+  const session = await resolveViewer();
+  if (!session) {
     return NextResponse.json({
       viewer: null,
       stars,
@@ -29,11 +29,11 @@ export async function GET() {
   }
 
   try {
-    const agent = await fetchFeed(userId);
-    return NextResponse.json({ viewer: userId, stars, tarot, agent });
+    const agent = await fetchFeed(session.accessToken);
+    return NextResponse.json({ viewer: session.subject, stars, tarot, agent });
   } catch (cause) {
     return NextResponse.json({
-      viewer: userId,
+      viewer: session.subject,
       stars,
       tarot,
       agent: { sessions: [], events: [] },

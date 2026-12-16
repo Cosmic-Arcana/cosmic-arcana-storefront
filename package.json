@@ -6,20 +6,26 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
-    "test": "node --test --experimental-strip-types \"lib/**/*.test.ts\" \"auth0/**/*.test.mjs\"",
+    "lint": "eslint --fix",
+    "format": "prettier --write \"**/*.{js,jsx,ts,tsx,mjs,json,css,md}\" && npm run lint",
+    "format:check": "prettier --check \"**/*.{js,jsx,ts,tsx,mjs,json,css,md}\"",
+    "test": "node --test --experimental-strip-types \"lib/**/*.test.ts\"",
     "e2e": "playwright test",
     "e2e:production": "E2E_PRODUCTION=1 playwright test"
   },
   "dependencies": {
-    "@auth0/nextjs-auth0": "^4.27.0",
-    "@cosmic-arcana/sdk": "github:Cosmic-Arcana/cosmic-arcana-sdk#semver:^0.1.0",
+    "@cosmic-arcana/sdk": "github:Cosmic-Arcana/cosmic-arcana-sdk#semver:^0.1.4",
+    "@cosmic-arcana/contracts": "github:Cosmic-Arcana/cosmic-arcana-contracts#semver:^0.1.2",
+    "@nestjs/common": "^12.5.1",
+    "@nestjs/core": "^12.5.1",
+    "@nestjs/microservices": "^12.5.1",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.1",
-    "jose": "^6.2.12",
+    "jose": "^6.2.16",
     "next": "16.4.3",
     "react": "19.2.8",
     "react-dom": "19.2.8",
+    "rxjs": "^7.8.1",
     "three": "^0.186.1"
   },
   "devDependencies": {
@@ -33,6 +39,10 @@
     "agent-browser": "^0.27.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.3",
+    "eslint-plugin-paths": "^1.1.0",
+    "eslint-plugin-prettier": "^5.2.2",
+    "eslint-config-prettier": "^10.0.1",
+    "prettier": "^3.4.2",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

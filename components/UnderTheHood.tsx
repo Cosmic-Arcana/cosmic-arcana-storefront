@@ -47,9 +47,9 @@ export function UnderTheHood({ spreadJson }: { spreadJson: unknown }) {
         </h2>
         <p className="text-sm leading-6 text-[#e4e4e7]">
           Fiction is the reading. These JSON objects are what the UI actually received: the spread
-          stub, how stars would be collected (not wired yet), and MCP agent events with the
-          recorded request and response bodies. The agent does not invent a chain of thought here —
-          only stored activity.
+          stub, how stars would be collected (not wired yet), and MCP agent events with the recorded
+          request and response bodies. The agent does not invent a chain of thought here — only
+          stored activity.
         </p>
         <details open data-testid="json-spread">
           <summary className="cursor-pointer text-sm font-medium text-amber-100">
@@ -123,7 +123,11 @@ export function UnderTheHood({ spreadJson }: { spreadJson: unknown }) {
                     {row.kind}
                     {row.target ? ` · ${row.target}` : ""}
                   </p>
-                  <pre tabIndex={0} aria-label="Request and response" className="mt-2 overflow-auto text-xs">
+                  <pre
+                    tabIndex={0}
+                    aria-label="Request and response"
+                    className="mt-2 overflow-auto text-xs"
+                  >
                     {JSON.stringify({ request: row.request, response: row.response }, null, 2)}
                   </pre>
                 </li>

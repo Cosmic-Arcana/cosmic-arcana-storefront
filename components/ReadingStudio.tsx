@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import { parseSpreadDetailsV1, type SpreadDetailsV1 } from "@cosmic-arcana/sdk";
+import { parseSpreadDetailsV1, type SpreadDetailsV1 } from "@cosmic-arcana/contracts";
 
 import type { SceneCard } from "./ArcanaScene";
 import { askFailureMessage, type AskOutcome } from "../lib/ask-failure";
@@ -13,10 +13,10 @@ import { GRAPHICS_MODES } from "../lib/graphics-capability";
 import { liveWsUrl, useLiveSpreads } from "../lib/use-live-spreads";
 import { useGraphicsMode } from "../lib/use-graphics-mode";
 
-const ArcanaScene = dynamic(
-  () => import("./ArcanaScene").then((mod) => mod.ArcanaScene),
-  { ssr: false, loading: () => <div className="h-full w-full bg-[#05010d]" /> },
-);
+const ArcanaScene = dynamic(() => import("./ArcanaScene").then((mod) => mod.ArcanaScene), {
+  ssr: false,
+  loading: () => <div className="h-full w-full bg-[#05010d]" />,
+});
 
 type ReadingStudioProps = {
   compact?: boolean;
@@ -77,12 +77,18 @@ export function ReadingStudio({ compact = false, onSpreadChange }: ReadingStudio
 
   return (
     <div
-      className={compact ? "flex h-full flex-col" : "grid min-h-[70vh] lg:grid-cols-[minmax(0,1fr)_22rem]"}
+      className={
+        compact ? "flex h-full flex-col" : "grid min-h-[70vh] lg:grid-cols-[minmax(0,1fr)_22rem]"
+      }
       data-testid="reading-studio"
       data-compact={compact ? "true" : "false"}
     >
       <section
-        className={compact ? "relative h-full min-h-0 flex-1" : "relative h-[34svh] min-h-[220px] lg:h-[70vh] lg:min-h-[420px]"}
+        className={
+          compact
+            ? "relative h-full min-h-0 flex-1"
+            : "relative h-[34svh] min-h-[220px] lg:h-[70vh] lg:min-h-[420px]"
+        }
         aria-label="Three-dimensional tarot deck. Move the pointer to tilt the cards."
         data-testid="tarot-scene"
       >
@@ -197,14 +203,19 @@ export function ReadingStudio({ compact = false, onSpreadChange }: ReadingStudio
                   Stub from tarot-service-api · AI-generated if interpretation is wired later
                 </p>
                 <p className="font-mono text-[11px] text-[#d4d4d8]">{spread.spreadId}</p>
-                <a className="text-sm text-amber-100 underline" href={`/readings/${spread.spreadId}`}>
+                <a
+                  className="text-sm text-amber-100 underline"
+                  href={`/readings/${spread.spreadId}`}
+                >
                   Open saved reading
                 </a>
                 <p data-testid="prediction" className="whitespace-pre-line">
                   {spread.prediction}
                 </p>
                 <div data-testid="cosmic-context" className="space-y-1 text-xs text-[#d4d4d8]">
-                  <p>Symbolic sky (fixture, not a live NASA call). It did not choose these cards.</p>
+                  <p>
+                    Symbolic sky (fixture, not a live NASA call). It did not choose these cards.
+                  </p>
                   {cosmic.map((row) => (
                     <p key={`${row.positionKey}-${row.cardId}`}>
                       {row.positionKey}: {row.motif}
@@ -224,7 +235,7 @@ export function ReadingStudio({ compact = false, onSpreadChange }: ReadingStudio
               {GRAPHICS_MODES.map((option) => {
                 const blocked = Boolean(
                   capability &&
-                    GRAPHICS_MODES.indexOf(option) > GRAPHICS_MODES.indexOf(capability.maxMode),
+                  GRAPHICS_MODES.indexOf(option) > GRAPHICS_MODES.indexOf(capability.maxMode),
                 );
                 return (
                   <label

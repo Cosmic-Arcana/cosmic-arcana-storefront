@@ -94,17 +94,31 @@ test.describe("Feature: the form only sends a question that is valid and consent
 
     await expect(page.locator("[data-spread-id]")).toContainText("<b>bold</b>");
     await expect(page.locator("[data-spread-id] img, [data-spread-id] b")).toHaveCount(0);
-    expect(await page.evaluate(() => (window as unknown as { __pwned?: number }).__pwned)).toBeUndefined();
+    expect(
+      await page.evaluate(() => (window as unknown as { __pwned?: number }).__pwned),
+    ).toBeUndefined();
   });
 });
 
 test.describe("Feature: the ask endpoint refuses what the form would never send", () => {
   const rejected: { name: string; body: unknown; error: string }[] = [
     { name: "no question", body: {}, error: "question required" },
-    { name: "a blank question", body: { question: "   ", consent: true }, error: "question required" },
+    {
+      name: "a blank question",
+      body: { question: "   ", consent: true },
+      error: "question required",
+    },
     { name: "no consent", body: { question: "hello" }, error: "consent required" },
-    { name: "consent that is not literally true", body: { question: "hello", consent: "yes" }, error: "consent required" },
-    { name: "a question over 1000 characters", body: { question: "a".repeat(1_001), consent: true }, error: "question too long" },
+    {
+      name: "consent that is not literally true",
+      body: { question: "hello", consent: "yes" },
+      error: "consent required",
+    },
+    {
+      name: "a question over 1000 characters",
+      body: { question: "a".repeat(1_001), consent: true },
+      error: "question too long",
+    },
   ];
 
   for (const { name, body, error } of rejected) {

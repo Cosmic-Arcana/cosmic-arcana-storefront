@@ -56,8 +56,18 @@ test.describe("Feature: the app works on a phone", () => {
   }) => {
     await openHome(page);
 
-    for (const name of ["Reading", "Saved", "Under the hood", "Watch preview", "Agent activity", "Privacy", "Sign in"]) {
-      await expect(page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name })).toBeVisible();
+    for (const name of [
+      "Reading",
+      "Saved",
+      "Under the hood",
+      "Watch preview",
+      "Agent activity",
+      "Privacy",
+      "Sign in",
+    ]) {
+      await expect(
+        page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name }),
+      ).toBeVisible();
     }
   });
 });

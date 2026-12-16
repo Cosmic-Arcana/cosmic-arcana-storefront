@@ -1,4 +1,9 @@
-import { request, type APIRequestContext, type Browser, type BrowserContext } from "@playwright/test";
+import {
+  request,
+  type APIRequestContext,
+  type Browser,
+  type BrowserContext,
+} from "@playwright/test";
 import { generateSessionCookie } from "@auth0/nextjs-auth0/testing";
 
 import { E2E_AUTH0_SECRET, uniqueClientIp } from "./stack";

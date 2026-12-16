@@ -1,49 +1,40 @@
-import { CORRELATION_HEADER, beginRequest, describeFailure } from "../../../../lib/bff";
+import { NextResponse } from "next/server";
+
 import { deleteOutcome, historyBaseUrl, isSpreadId } from "../../../../lib/history";
-import { resolveRequestUserId } from "../../../../lib/request-user";
-import { upstreamFetch } from "../../../../lib/upstream";
-import { USER_MESSAGES } from "../../../../lib/user-messages";
+import { identitySession } from "../../../../lib/identity-session";
+
+const UPSTREAM_TIMEOUT_MS = Number(process.env.HISTORY_TIMEOUT_MS ?? 5_000);
 
 export async function DELETE(
-  request: Request,
+  _request: Request,
   { params }: { params: Promise<{ spreadId: string }> },
 ) {
-  const { correlationId, respond } = beginRequest(request, "/api/readings/[spreadId]");
   const { spreadId } = await params;
   const base = historyBaseUrl();
   if (!base) {
-    return respond(503, { error: USER_MESSAGES.removeFailed }, "unconfigured");
+    return NextResponse.json({ error: "history unconfigured" }, { status: 503 });
   }
   if (!isSpreadId(spreadId)) {
-    return respond(400, { error: "invalid reading id" }, "invalid");
+    return NextResponse.json({ error: "invalid reading id" }, { status: 400 });
   }
 
-  const userId = await resolveRequestUserId(request);
-  if (!userId) {
-    return respond(401, { error: USER_MESSAGES.signInRequired }, "signed-out");
+  const session = await identitySession().catch(() => null);
+  if (!session) {
+    return NextResponse.json({ error: "sign in required" }, { status: 401 });
   }
 
-  const headers: Record<string, string> = { [CORRELATION_HEADER]: correlationId };
-  const internal = process.env.INTERNAL_SERVICE_TOKEN;
-  if (internal) {
-    headers["x-internal-token"] = internal;
-  }
-
+  let upstream: Response;
   try {
-    const upstream = await upstreamFetch("history", `${base}/users/${userId}/spread-history/${spreadId}`, {
+    upstream = await fetch(`${base}/spread-history/${spreadId}`, {
       method: "DELETE",
-      headers,
+      headers: { authorization: `Bearer ${session.accessToken}` },
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });
-    const outcome = deleteOutcome(upstream.status);
-    return respond(
-      outcome.status,
-      outcome.body,
-      outcome.status === 200 ? "removed" : "refused",
-      outcome.status === 200 ? {} : { upstream: "history", upstreamStatus: upstream.status },
-    );
-  } catch (cause) {
+  } catch {
     // A history service that is down must not surface as a 500 from our own api.
-    const failure = describeFailure(cause);
-    return respond(failure.status, { error: USER_MESSAGES.removeFailed }, "error", failure.fields);
+    return NextResponse.json({ error: "history unreachable" }, { status: 502 });
   }
+
+  const outcome = deleteOutcome(upstream.status);
+  return NextResponse.json(outcome.body, { status: outcome.status });
 }

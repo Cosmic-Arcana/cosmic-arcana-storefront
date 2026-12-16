@@ -27,16 +27,16 @@ const parseAndroidMajor = (ua: string): number | null => {
 
 export const assessGraphics = (): GraphicsCapability => {
   const ua = typeof navigator === "undefined" ? "" : navigator.userAgent;
-  const cores = typeof navigator !== "undefined" && navigator.hardwareConcurrency
-    ? navigator.hardwareConcurrency
-    : null;
+  const cores =
+    typeof navigator !== "undefined" && navigator.hardwareConcurrency
+      ? navigator.hardwareConcurrency
+      : null;
   const memoryGiB =
     typeof navigator !== "undefined" && "deviceMemory" in navigator
       ? Number((navigator as Navigator & { deviceMemory?: number }).deviceMemory)
       : null;
   const reducedMotion =
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   let webgl = false;
   let webgl2 = false;

@@ -1,20 +1,20 @@
-import type { AgentActivityFeedV1 } from '@cosmic-arcana/sdk';
+import type { AgentActivityFeedV1 } from "@cosmic-arcana/sdk";
 
-import { fetchFeed, resolveViewer } from '../../lib/agent-activity';
-import { AgentActivityDashboard } from './AgentActivityDashboard';
+import { fetchFeed, resolveViewer } from "../../lib/agent-activity";
+import { AgentActivityDashboard } from "./AgentActivityDashboard";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: 'Agent activity',
-  description: 'What the AI agent does on your behalf through MCP.',
+  title: "Agent activity",
+  description: "What the AI agent does on your behalf through MCP.",
   robots: { index: false, follow: false },
 };
 
 export default async function AgentActivityPage() {
-  const userId = await resolveViewer();
+  const session = await resolveViewer();
 
-  if (!userId) {
+  if (!session) {
     return (
       <main id="main" className="mx-auto max-w-xl p-10">
         <h1 className="text-2xl font-semibold tracking-tight">Agent activity</h1>
@@ -34,7 +34,7 @@ export default async function AgentActivityPage() {
   let feed: AgentActivityFeedV1 = { sessions: [], events: [] };
   let unreachable: string | null = null;
   try {
-    feed = await fetchFeed(userId);
+    feed = await fetchFeed(session.accessToken);
   } catch (error) {
     // The dashboard is a view of another service; it degrades instead of failing the page.
     unreachable = (error as Error).message;

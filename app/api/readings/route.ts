@@ -1,23 +1,20 @@
-import { beginRequest, describeFailure } from "../../../lib/bff";
+import { NextResponse } from "next/server";
+
 import { fetchHistoryPage, historyBaseUrl } from "../../../lib/history";
-import { resolveRequestUserId } from "../../../lib/request-user";
-import { USER_MESSAGES } from "../../../lib/user-messages";
+import { identitySession } from "../../../lib/identity-session";
 
-export async function GET(request: Request) {
-  const { correlationId, respond } = beginRequest(request, "/api/readings");
+export async function GET() {
   if (!historyBaseUrl()) {
-    return respond(503, { error: USER_MESSAGES.savedUnavailable }, "unconfigured");
+    return NextResponse.json({ error: "history unconfigured" }, { status: 503 });
   }
-  const userId = await resolveRequestUserId(request);
-  if (!userId) {
-    return respond(401, { error: USER_MESSAGES.signInRequired }, "signed-out");
+  const session = await identitySession().catch(() => null);
+  if (!session) {
+    return NextResponse.json({ error: "sign in required" }, { status: 401 });
   }
-
-  const cursor = new URL(request.url).searchParams.get("cursor");
   try {
-    return respond(200, await fetchHistoryPage(userId, { cursor, correlationId }), "listed");
+    return NextResponse.json(await fetchHistoryPage(session.accessToken));
   } catch (cause) {
-    const failure = describeFailure(cause);
-    return respond(failure.status, { error: failure.message }, "error", failure.fields);
+    const message = cause instanceof Error ? cause.message : "history failed";
+    return NextResponse.json({ error: message }, { status: 502 });
   }
 }

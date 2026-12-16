@@ -13,6 +13,15 @@ const nextConfig: NextConfig = {
   output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   // Every response would otherwise announce the framework, which only helps someone choosing exploits.
   poweredByHeader: false,
+  // The tarot rpc client lives in the route handlers. Bundling the nest packages would try to resolve
+  // every optional transport they support (nats, amqp, websockets), so they load from node_modules.
+  serverExternalPackages: [
+    "@nestjs/common",
+    "@nestjs/core",
+    "@nestjs/microservices",
+    "@cosmic-arcana/sdk",
+    "@cosmic-arcana/contracts",
+  ],
   productionBrowserSourceMaps: true,
   async headers() {
     return [

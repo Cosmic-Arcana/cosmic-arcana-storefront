@@ -26,9 +26,9 @@ test.describe("Feature: the live feed of other people's draws", () => {
     const strangerPage = await stranger.newPage();
     const secret = uniqueQuestion("a private worry nobody should see");
     await askOnHome(strangerPage, secret);
-    const drawn = await strangerPage.locator("[data-card-id]").evaluateAll((nodes) =>
-      nodes.map((node) => node.getAttribute("data-card-id")),
-    );
+    const drawn = await strangerPage
+      .locator("[data-card-id]")
+      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-card-id")));
 
     for (const cardId of drawn) {
       await expect(page.locator(`[data-live-card="${cardId}"]`).first()).toBeVisible();

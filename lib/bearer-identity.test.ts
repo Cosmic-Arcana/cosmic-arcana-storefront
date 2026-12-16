@@ -11,7 +11,10 @@ const signer = async () => {
   const { privateKey, publicKey } = await generateKeyPair("RS256");
   const jwk = { ...(await exportJWK(publicKey)), kid: "k1", alg: "RS256", use: "sig" };
   const getKey = async () => publicKey;
-  const sign = (claims: JWTPayload, overrides: { issuer?: string; audience?: string; expiresIn?: string } = {}) =>
+  const sign = (
+    claims: JWTPayload,
+    overrides: { issuer?: string; audience?: string; expiresIn?: string } = {},
+  ) =>
     new SignJWT(claims)
       .setProtectedHeader({ alg: "RS256", kid: jwk.kid })
       .setIssuer(overrides.issuer ?? `https://${config.domain}/`)
@@ -47,7 +50,10 @@ describe("bearerToken", () => {
 describe("verifyAccessToken", () => {
   it("returns the subject of a valid token", async () => {
     const { getKey, sign } = await signer();
-    assert.equal(await verifyAccessToken(await sign({ sub: "github|42" }), config, getKey), "github|42");
+    assert.equal(
+      await verifyAccessToken(await sign({ sub: "github|42" }), config, getKey),
+      "github|42",
+    );
   });
 
   it("refuses a token for another audience", async () => {
@@ -99,12 +105,20 @@ describe("resolveIdentity", () => {
   const verifies = (sub: string | null) => async () => sub;
 
   it("is the cookie session when no bearer header is sent", async () => {
-    const identity = await resolveIdentity({ authorization: null, sessionSub: "google-oauth2|7", verify: verifies(null) });
+    const identity = await resolveIdentity({
+      authorization: null,
+      sessionSub: "google-oauth2|7",
+      verify: verifies(null),
+    });
     assert.deepEqual(identity, { kind: "user", sub: "google-oauth2|7" });
   });
 
   it("is anonymous without a header or a session", async () => {
-    const identity = await resolveIdentity({ authorization: null, sessionSub: undefined, verify: verifies(null) });
+    const identity = await resolveIdentity({
+      authorization: null,
+      sessionSub: undefined,
+      verify: verifies(null),
+    });
     assert.deepEqual(identity, { kind: "anonymous" });
   });
 
@@ -136,7 +150,11 @@ describe("resolveIdentity", () => {
   });
 
   it("rejects an empty bearer", async () => {
-    const identity = await resolveIdentity({ authorization: "Bearer ", sessionSub: undefined, verify: verifies("x") });
+    const identity = await resolveIdentity({
+      authorization: "Bearer ",
+      sessionSub: undefined,
+      verify: verifies("x"),
+    });
     assert.deepEqual(identity, { kind: "rejected" });
   });
 
