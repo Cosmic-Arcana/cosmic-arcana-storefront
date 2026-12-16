@@ -18,6 +18,9 @@ describe("what the visitor reads when removing a reading fails", () => {
 
   it("falls back to a generic sentence, never a status code or a body that is not text", () => {
     assert.equal(removeFailureMessage({ status: 502, body: null }), USER_MESSAGES.removeFailed);
-    assert.equal(removeFailureMessage({ status: 500, body: { error: { nested: true } } }), USER_MESSAGES.removeFailed);
+    assert.equal(
+      removeFailureMessage({ status: 500, body: { error: { nested: true } } }),
+      USER_MESSAGES.removeFailed,
+    );
   });
 });

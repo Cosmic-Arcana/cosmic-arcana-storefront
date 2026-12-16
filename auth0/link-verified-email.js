@@ -9,11 +9,14 @@ const LINKABLE_PROVIDERS = new Set(["github", "google-oauth2"]);
 
 const idPart = (userId) => userId.split("|").slice(1).join("|");
 
-const sameEmail = (a, b) => typeof a === "string" && typeof b === "string" && a.toLowerCase() === b.toLowerCase();
+const sameEmail = (a, b) =>
+  typeof a === "string" && typeof b === "string" && a.toLowerCase() === b.toLowerCase();
 
 const primaryOf = (first, second) => {
   const [older, newer] = [first, second].sort(
-    (a, b) => String(a.created_at).localeCompare(String(b.created_at)) || a.user_id.localeCompare(b.user_id),
+    (a, b) =>
+      String(a.created_at).localeCompare(String(b.created_at)) ||
+      a.user_id.localeCompare(b.user_id),
   );
   return { primary: older, secondary: newer };
 };
@@ -99,13 +102,16 @@ const call = async (fetchImpl, token, url, init = {}) => {
     headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
   });
   if (!response.ok) {
-    throw new Error(`${init.method ?? "GET"} ${new URL(url).pathname} failed with ${response.status}`);
+    throw new Error(
+      `${init.method ?? "GET"} ${new URL(url).pathname} failed with ${response.status}`,
+    );
   }
   return response.json();
 };
 
 const handle = async (event, api, { fetchImpl }) => {
-  const { MANAGEMENT_API_DOMAIN, MANAGEMENT_API_CLIENT_ID, MANAGEMENT_API_CLIENT_SECRET } = event.secrets ?? {};
+  const { MANAGEMENT_API_DOMAIN, MANAGEMENT_API_CLIENT_ID, MANAGEMENT_API_CLIENT_SECRET } =
+    event.secrets ?? {};
   if (!MANAGEMENT_API_DOMAIN || !MANAGEMENT_API_CLIENT_ID || !MANAGEMENT_API_CLIENT_SECRET) {
     log("warn", "linking skipped", { outcome: "not configured" });
     return;
@@ -143,7 +149,10 @@ const handle = async (event, api, { fetchImpl }) => {
       `https://${MANAGEMENT_API_DOMAIN}/api/v2/users/${encodeURIComponent(primary.user_id)}/identities`,
       {
         method: "POST",
-        body: JSON.stringify({ provider: secondary.identities[0].provider, user_id: idPart(secondary.user_id) }),
+        body: JSON.stringify({
+          provider: secondary.identities[0].provider,
+          user_id: idPart(secondary.user_id),
+        }),
       },
     );
     log("log", "accounts linked", { outcome: "linked" });

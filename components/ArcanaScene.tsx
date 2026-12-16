@@ -146,7 +146,12 @@ function TarotSlab({
 function EmptyDeck({ palette, mode }: { palette: Palette; mode: GraphicsMode }) {
   return (
     <group>
-      <CardMesh color={palette.face} gold={palette.gold} reversed={false} spin={MOTION[mode].spin} />
+      <CardMesh
+        color={palette.face}
+        gold={palette.gold}
+        reversed={false}
+        spin={MOTION[mode].spin}
+      />
       <mesh position={[0, 0, -0.18]} rotation={[0, 0.2, 0.05]}>
         <boxGeometry args={[1.35, 2.15, 0.1]} />
         <meshBasicMaterial color={palette.back} />
@@ -215,7 +220,9 @@ export function ArcanaScene({
   const allow3d = capability?.allow3d === true;
 
   if (!capability) {
-    return <div className="h-full w-full" data-scene="pending" style={{ background: palette.sky }} />;
+    return (
+      <div className="h-full w-full" data-scene="pending" style={{ background: palette.sky }} />
+    );
   }
 
   if (!allow3d) {

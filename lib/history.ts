@@ -1,7 +1,6 @@
 import type { SpreadHistoryItemV1, SpreadHistoryPageV1 } from "@cosmic-arcana/sdk";
 
-export const historyBaseUrl = (): string =>
-  (process.env.HISTORY_BASE_URL ?? "").replace(/\/$/, "");
+export const historyBaseUrl = (): string => (process.env.HISTORY_BASE_URL ?? "").replace(/\/$/, "");
 
 export const parseHistoryPage = (body: unknown): SpreadHistoryPageV1 => {
   if (!body || typeof body !== "object") {
@@ -70,8 +69,7 @@ export const fetchHistoryPage = async (accessToken: string): Promise<SpreadHisto
 export const itemBySpreadId = (
   page: SpreadHistoryPageV1,
   spreadId: string,
-): SpreadHistoryItemV1 | null =>
-  page.items.find((item) => item.spreadId === spreadId) ?? null;
+): SpreadHistoryItemV1 | null => page.items.find((item) => item.spreadId === spreadId) ?? null;
 
 export type ReadingDetailView =
   | { kind: "signed-out" }

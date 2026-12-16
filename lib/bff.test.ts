@@ -104,7 +104,11 @@ describe("describeFailure", () => {
 
 describe("recordPageFailure", () => {
   it("writes one warning for a dependency outage and returns the sentence for the page", () => {
-    const message = recordPageFailure("corr-12345678", "/readings", new UpstreamError("history", "timeout"));
+    const message = recordPageFailure(
+      "corr-12345678",
+      "/readings",
+      new UpstreamError("history", "timeout"),
+    );
 
     assert.equal(message, USER_MESSAGES.savedUnavailable);
     assert.equal(lines.length, 1);

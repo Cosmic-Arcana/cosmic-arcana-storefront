@@ -64,10 +64,7 @@ export const isTokenPair = (value: unknown): value is IdentityTokenPair => {
   );
 };
 
-export const applyTokenPair = (
-  cookiesToSet: ResponseCookies,
-  pair: IdentityTokenPair,
-): void => {
+export const applyTokenPair = (cookiesToSet: ResponseCookies, pair: IdentityTokenPair): void => {
   const common = {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -86,10 +83,7 @@ export const applyTokenPair = (
 };
 
 export const clearIdentityCookies = (cookiesToClear: ResponseCookies): void => {
-  for (const name of [
-    IDENTITY_ACCESS_COOKIE,
-    IDENTITY_REFRESH_COOKIE,
-  ]) {
+  for (const name of [IDENTITY_ACCESS_COOKIE, IDENTITY_REFRESH_COOKIE]) {
     cookiesToClear.set(name, "", {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",

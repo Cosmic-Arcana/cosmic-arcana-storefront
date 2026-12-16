@@ -32,10 +32,7 @@ export async function SiteHeader() {
         ))}
         {session ? (
           <form action="/api/auth/logout" method="post">
-            <button
-              className="text-amber-100 underline-offset-4 hover:underline"
-              type="submit"
-            >
+            <button className="text-amber-100 underline-offset-4 hover:underline" type="submit">
               Sign out
             </button>
           </form>

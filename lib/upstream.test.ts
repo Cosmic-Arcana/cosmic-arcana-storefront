@@ -36,21 +36,27 @@ describe("upstreamFetch", () => {
   });
 
   it("gives up on a service that never answers and says it timed out", async () => {
-    mock.method(globalThis, "fetch", (_url: string, init: RequestInit) =>
-      new Promise((_resolve, reject) => {
-        init.signal?.addEventListener("abort", () => reject(init.signal?.reason));
-      }),
+    mock.method(
+      globalThis,
+      "fetch",
+      (_url: string, init: RequestInit) =>
+        new Promise((_resolve, reject) => {
+          init.signal?.addEventListener("abort", () => reject(init.signal?.reason));
+        }),
     );
 
     // AbortSignal.timeout does not keep the event loop alive, and in a bare test nothing else does.
     const keepAlive = setTimeout(() => undefined, 2_000);
     const startedAt = Date.now();
-    await assert.rejects(upstreamFetch("tarot", "http://tarot.test/x", {}, 60), (error: unknown) => {
-      assert.ok(error instanceof UpstreamError);
-      assert.equal(error.failure, "timeout");
-      assert.equal(error.httpStatus, 504);
-      return true;
-    });
+    await assert.rejects(
+      upstreamFetch("tarot", "http://tarot.test/x", {}, 60),
+      (error: unknown) => {
+        assert.ok(error instanceof UpstreamError);
+        assert.equal(error.failure, "timeout");
+        assert.equal(error.httpStatus, 504);
+        return true;
+      },
+    );
     clearTimeout(keepAlive);
     assert.ok(Date.now() - startedAt < 1_000);
   });
@@ -74,12 +80,15 @@ describe("readUpstreamJson", () => {
   });
 
   it("treats a body that is not JSON as a bad answer from the service", async () => {
-    await assert.rejects(readUpstreamJson("history", new Response("<html>oops</html>")), (error: unknown) => {
-      assert.ok(error instanceof UpstreamError);
-      assert.equal(error.failure, "bad-body");
-      assert.equal(error.httpStatus, 502);
-      return true;
-    });
+    await assert.rejects(
+      readUpstreamJson("history", new Response("<html>oops</html>")),
+      (error: unknown) => {
+        assert.ok(error instanceof UpstreamError);
+        assert.equal(error.failure, "bad-body");
+        assert.equal(error.httpStatus, 502);
+        return true;
+      },
+    );
   });
 });
 
@@ -92,8 +101,14 @@ describe("upstream failures as the visitor sees them", () => {
   });
 
   it("says the cards are unavailable for tarot and the saved readings for history, never a code", () => {
-    assert.equal(upstreamUserMessage(new UpstreamError("tarot", "bad-status", 500)), USER_MESSAGES.cardsUnavailable);
-    assert.equal(upstreamUserMessage(new UpstreamError("history", "timeout")), USER_MESSAGES.savedUnavailable);
+    assert.equal(
+      upstreamUserMessage(new UpstreamError("tarot", "bad-status", 500)),
+      USER_MESSAGES.cardsUnavailable,
+    );
+    assert.equal(
+      upstreamUserMessage(new UpstreamError("history", "timeout")),
+      USER_MESSAGES.savedUnavailable,
+    );
   });
 });
 

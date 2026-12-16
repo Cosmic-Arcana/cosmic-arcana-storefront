@@ -51,9 +51,8 @@ export default function LoginPage() {
       });
       if (!response.ok) {
         const result: unknown = await response.json().catch(() => null);
-        const error = result && typeof result === "object"
-          ? (result as Record<string, unknown>).error
-          : null;
+        const error =
+          result && typeof result === "object" ? (result as Record<string, unknown>).error : null;
         throw new Error(typeof error === "string" ? error : "Could not sign in");
       }
       router.replace("/");
@@ -95,7 +94,11 @@ export default function LoginPage() {
             type="password"
           />
         </label>
-        {error ? <p className="text-sm text-rose-300" role="alert">{error}</p> : null}
+        {error ? (
+          <p className="text-sm text-rose-300" role="alert">
+            {error}
+          </p>
+        ) : null}
         <button
           className="w-full rounded-md bg-violet-600 px-4 py-2 text-sm font-medium hover:bg-violet-500 disabled:opacity-60"
           disabled={pending}

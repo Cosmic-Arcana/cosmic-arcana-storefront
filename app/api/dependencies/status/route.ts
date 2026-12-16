@@ -12,7 +12,11 @@ const STATUS_URL = "https://status.claude.com/api/v2/summary.json";
 
 let cache: { at: number; official: ReturnType<typeof parseStatuspageIndicator> } | null = null;
 
-const feature = (state: FeatureStatus["state"], message: string, incidentId: string | null): FeatureStatus => ({
+const feature = (
+  state: FeatureStatus["state"],
+  message: string,
+  incidentId: string | null,
+): FeatureStatus => ({
   state,
   message,
   incidentId,
@@ -57,7 +61,9 @@ export async function GET() {
       aiState === "up"
         ? "Interpretation path is available when the AI service is wired."
         : "Interpretations are delayed. Cards can still be drawn.",
-      aiState === "up" ? null : `ai-${official}-${interpretationBreaker.isOpen() ? "open" : "closed"}`,
+      aiState === "up"
+        ? null
+        : `ai-${official}-${interpretationBreaker.isOpen() ? "open" : "closed"}`,
     ),
     cosmicContext: feature(
       "degraded",

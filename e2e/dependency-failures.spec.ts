@@ -12,7 +12,8 @@ import {
 import { expect, test } from "./support/test";
 
 // What a user must never be shown: status codes, env var names, or the runtime's own error text.
-const TECHNICAL = /tarot \d{3}|history \d{3}|delete \d{3}|fetch failed|_BASE_URL|ECONN|ENOTFOUND|undici/i;
+const TECHNICAL =
+  /tarot \d{3}|history \d{3}|delete \d{3}|fetch failed|_BASE_URL|ECONN|ENOTFOUND|undici/i;
 const FRIENDLY = /unavailable|try again|couldn.t|not available/i;
 
 test.describe("Feature: asking while tarot is unavailable", () => {

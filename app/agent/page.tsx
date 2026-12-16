@@ -1,13 +1,13 @@
-import type { AgentActivityFeedV1 } from '@cosmic-arcana/sdk';
+import type { AgentActivityFeedV1 } from "@cosmic-arcana/sdk";
 
-import { fetchFeed, resolveViewer } from '../../lib/agent-activity';
-import { AgentActivityDashboard } from './AgentActivityDashboard';
+import { fetchFeed, resolveViewer } from "../../lib/agent-activity";
+import { AgentActivityDashboard } from "./AgentActivityDashboard";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: 'Agent activity',
-  description: 'What the AI agent does on your behalf through MCP.',
+  title: "Agent activity",
+  description: "What the AI agent does on your behalf through MCP.",
   robots: { index: false, follow: false },
 };
 

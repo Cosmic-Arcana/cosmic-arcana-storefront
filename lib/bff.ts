@@ -12,7 +12,11 @@ const roundMs = (ms: number): number => Math.round(ms * 10) / 10;
  * The BFF is where a visitor's action enters the system, so it is where the correlation id is
  * born. A browser-supplied one is ignored: it would let anyone write to our logs under any id.
  */
-export const beginRequest = (request: Request, route: string, now: () => number = () => performance.now()) => {
+export const beginRequest = (
+  request: Request,
+  route: string,
+  now: () => number = () => performance.now(),
+) => {
   const correlationId = randomUUID();
   const startedAt = now();
 
@@ -64,10 +68,16 @@ export const describeFailure = (error: unknown): Failure => {
  */
 export const recordPageFailure = (correlationId: string, route: string, error: unknown): string => {
   const failure = describeFailure(error);
-  writeLog(failure.status === 500 ? "error" : "warn", "Page", "page data unavailable", correlationId, {
-    route,
-    statusCode: failure.status,
-    ...failure.fields,
-  });
+  writeLog(
+    failure.status === 500 ? "error" : "warn",
+    "Page",
+    "page data unavailable",
+    correlationId,
+    {
+      route,
+      statusCode: failure.status,
+      ...failure.fields,
+    },
+  );
   return failure.message;
 };

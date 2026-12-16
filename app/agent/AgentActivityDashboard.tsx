@@ -1,27 +1,26 @@
-'use client';
+"use client";
 
-import type {
-  AgentActivityEventV1,
-  AgentActivityFeedV1,
-  AgentSessionV1,
-} from '@cosmic-arcana/sdk';
-import { useEffect, useMemo, useState } from 'react';
+import type { AgentActivityEventV1, AgentActivityFeedV1, AgentSessionV1 } from "@cosmic-arcana/sdk";
+import { useEffect, useMemo, useState } from "react";
 
-type Connection = 'connecting' | 'live' | 'reconnecting';
+type Connection = "connecting" | "live" | "reconnecting";
 
 const KIND_STYLE: Record<string, string> = {
-  'session.opened': 'bg-emerald-500/15 text-emerald-300 ring-emerald-500/30',
-  'session.closed': 'bg-zinc-500/15 text-zinc-300 ring-zinc-500/30',
-  'tool.called': 'bg-sky-500/15 text-sky-300 ring-sky-500/30',
-  'tool.completed': 'bg-violet-500/15 text-violet-300 ring-violet-500/30',
-  'tool.failed': 'bg-rose-500/15 text-rose-300 ring-rose-500/30',
-  'resource.read': 'bg-amber-500/15 text-amber-300 ring-amber-500/30',
+  "session.opened": "bg-emerald-500/15 text-emerald-300 ring-emerald-500/30",
+  "session.closed": "bg-zinc-500/15 text-zinc-300 ring-zinc-500/30",
+  "tool.called": "bg-sky-500/15 text-sky-300 ring-sky-500/30",
+  "tool.completed": "bg-violet-500/15 text-violet-300 ring-violet-500/30",
+  "tool.failed": "bg-rose-500/15 text-rose-300 ring-rose-500/30",
+  "resource.read": "bg-amber-500/15 text-amber-300 ring-amber-500/30",
 };
 
 const time = (iso: string) =>
-  new Date(iso).toLocaleTimeString(undefined, { hour12: false, timeStyle: 'medium' });
+  new Date(iso).toLocaleTimeString(undefined, { hour12: false, timeStyle: "medium" });
 
-const applyEvent = (feed: AgentActivityFeedV1, event: AgentActivityEventV1): AgentActivityFeedV1 => {
+const applyEvent = (
+  feed: AgentActivityFeedV1,
+  event: AgentActivityEventV1,
+): AgentActivityFeedV1 => {
   const sessions = new Map(feed.sessions.map((session) => [session.sessionId, session]));
   const current: AgentSessionV1 = sessions.get(event.sessionId) ?? {
     sessionId: event.sessionId,
@@ -37,9 +36,9 @@ const applyEvent = (feed: AgentActivityFeedV1, event: AgentActivityEventV1): Age
     ...current,
     actor: event.actor,
     lastSeenAt: event.occurredAt,
-    open: event.kind === 'session.closed' ? false : current.open,
-    toolCalls: current.toolCalls + (event.kind === 'tool.called' ? 1 : 0),
-    errors: current.errors + (event.kind === 'tool.failed' ? 1 : 0),
+    open: event.kind === "session.closed" ? false : current.open,
+    toolCalls: current.toolCalls + (event.kind === "tool.called" ? 1 : 0),
+    errors: current.errors + (event.kind === "tool.failed" ? 1 : 0),
   });
 
   return {
@@ -50,18 +49,18 @@ const applyEvent = (feed: AgentActivityFeedV1, event: AgentActivityEventV1): Age
 
 export function AgentActivityDashboard({ initialFeed }: { initialFeed: AgentActivityFeedV1 }) {
   const [feed, setFeed] = useState(initialFeed);
-  const [connection, setConnection] = useState<Connection>('connecting');
+  const [connection, setConnection] = useState<Connection>("connecting");
   const [selectedSession, setSelectedSession] = useState<string | null>(null);
 
   useEffect(() => {
-    const source = new EventSource('/api/agent-activity/stream');
+    const source = new EventSource("/api/agent-activity/stream");
 
-    source.onopen = () => setConnection('live');
-    source.onerror = () => setConnection('reconnecting');
+    source.onopen = () => setConnection("live");
+    source.onerror = () => setConnection("reconnecting");
     source.onmessage = (message: MessageEvent<string>) => {
       const payload: unknown = JSON.parse(message.data);
       // The stream also carries heartbeats, which exist only to keep proxies from closing it.
-      if (payload && typeof payload === 'object' && 'version' in payload) {
+      if (payload && typeof payload === "object" && "version" in payload) {
         setFeed((current) => applyEvent(current, payload as AgentActivityEventV1));
       }
     };
@@ -90,7 +89,7 @@ export function AgentActivityDashboard({ initialFeed }: { initialFeed: AgentActi
         </div>
         <span className="inline-flex items-center gap-2 rounded-full bg-zinc-800/60 px-3 py-1 text-xs text-zinc-300 ring-1 ring-zinc-700">
           <span
-            className={`size-2 rounded-full ${connection === 'live' ? 'bg-emerald-400' : 'bg-amber-400'}`}
+            className={`size-2 rounded-full ${connection === "live" ? "bg-emerald-400" : "bg-amber-400"}`}
           />
           {connection}
         </span>
@@ -113,16 +112,16 @@ export function AgentActivityDashboard({ initialFeed }: { initialFeed: AgentActi
                   onClick={() => setSelectedSession(active ? null : session.sessionId)}
                   className={`rounded-lg border p-3 text-left transition ${
                     active
-                      ? 'border-violet-500/60 bg-violet-500/10'
-                      : 'border-zinc-800 bg-zinc-900/40 hover:border-zinc-700'
+                      ? "border-violet-500/60 bg-violet-500/10"
+                      : "border-zinc-800 bg-zinc-900/40 hover:border-zinc-700"
                   }`}
                 >
                   <span className="flex items-center justify-between gap-2">
                     <span className="truncate text-sm font-medium">
-                      {session.actor.agent ?? 'unknown agent'}
+                      {session.actor.agent ?? "unknown agent"}
                     </span>
                     <span
-                      className={`size-2 shrink-0 rounded-full ${session.open ? 'bg-emerald-400' : 'bg-zinc-600'}`}
+                      className={`size-2 shrink-0 rounded-full ${session.open ? "bg-emerald-400" : "bg-zinc-600"}`}
                     />
                   </span>
                   <span className="mt-1 block truncate font-mono text-xs text-zinc-400">
@@ -130,7 +129,8 @@ export function AgentActivityDashboard({ initialFeed }: { initialFeed: AgentActi
                   </span>
                   <span className="mt-2 block text-xs text-zinc-400">
                     {session.toolCalls} tool calls
-                    {session.errors > 0 ? ` · ${session.errors} failed` : ''} · {time(session.lastSeenAt)}
+                    {session.errors > 0 ? ` · ${session.errors} failed` : ""} ·{" "}
+                    {time(session.lastSeenAt)}
                   </span>
                 </button>
               );
@@ -140,7 +140,7 @@ export function AgentActivityDashboard({ initialFeed }: { initialFeed: AgentActi
 
         <section className="flex flex-col gap-2">
           <h2 className="text-xs font-medium uppercase tracking-wider text-zinc-400">
-            {selectedSession ? 'Session activity' : 'All activity'}
+            {selectedSession ? "Session activity" : "All activity"}
           </h2>
           {events.length === 0 ? (
             <p className="rounded-lg border border-dashed border-zinc-700 p-6 text-sm text-zinc-400">
@@ -157,15 +157,19 @@ export function AgentActivityDashboard({ initialFeed }: { initialFeed: AgentActi
                   className="rounded-lg border border-zinc-800 bg-zinc-900/40 p-3"
                 >
                   <div className="flex flex-wrap items-center gap-2 text-sm">
-                    <span className="font-mono text-xs text-zinc-400">{time(event.occurredAt)}</span>
+                    <span className="font-mono text-xs text-zinc-400">
+                      {time(event.occurredAt)}
+                    </span>
                     <span
-                      className={`rounded-full px-2 py-0.5 text-xs ring-1 ${KIND_STYLE[event.kind] ?? 'bg-zinc-700/40 text-zinc-300 ring-zinc-600'}`}
+                      className={`rounded-full px-2 py-0.5 text-xs ring-1 ${KIND_STYLE[event.kind] ?? "bg-zinc-700/40 text-zinc-300 ring-zinc-600"}`}
                     >
                       {event.kind}
                     </span>
                     {event.target && <span className="font-medium">{event.target}</span>}
                     {event.durationMs !== null && (
-                      <span className="text-xs text-zinc-400">{event.durationMs.toFixed(1)} ms</span>
+                      <span className="text-xs text-zinc-400">
+                        {event.durationMs.toFixed(1)} ms
+                      </span>
                     )}
                     {event.error && (
                       <span className="text-xs text-rose-300">
@@ -203,7 +207,7 @@ function Payload({ label, value }: { label: string; value: unknown }) {
     <div>
       <p className="mb-1 text-xs uppercase tracking-wide text-zinc-400">{label}</p>
       <pre className="max-h-64 overflow-auto rounded-md bg-black/40 p-2 text-xs text-zinc-300">
-        {typeof value === 'string' ? value : JSON.stringify(value, null, 2)}
+        {typeof value === "string" ? value : JSON.stringify(value, null, 2)}
       </pre>
     </div>
   );

@@ -17,7 +17,9 @@ export default async function ReadingsPage() {
     return (
       <main id="main" className="mx-auto max-w-xl p-10">
         <h1 className="text-2xl font-semibold">Saved readings</h1>
-        <p className="mt-3 text-sm text-[#e4e4e7]">Sign in to see readings stored for your account.</p>
+        <p className="mt-3 text-sm text-[#e4e4e7]">
+          Sign in to see readings stored for your account.
+        </p>
         <a className="mt-6 inline-block rounded-md bg-violet-600 px-4 py-2 text-sm" href="/login">
           Sign in
         </a>

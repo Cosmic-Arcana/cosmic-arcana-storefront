@@ -210,7 +210,9 @@ test.describe("Feature: pages are usable with assistive technology", () => {
     await page.getByTestId("ask-button").click();
     await expect(page.locator("[data-spread-id]")).toBeVisible();
 
-    const live = page.locator("[data-spread-id]").locator("xpath=ancestor-or-self::*[@aria-live or @role='status']");
+    const live = page
+      .locator("[data-spread-id]")
+      .locator("xpath=ancestor-or-self::*[@aria-live or @role='status']");
     await expect(live.first()).toBeAttached();
   });
 });
@@ -223,6 +225,9 @@ test.describe("Feature: graphics can be turned down", () => {
 
     await page.getByRole("radio", { name: "light" }).check();
 
-    await expect(page.locator("[data-graphics-mode]")).toHaveAttribute("data-graphics-mode", "light");
+    await expect(page.locator("[data-graphics-mode]")).toHaveAttribute(
+      "data-graphics-mode",
+      "light",
+    );
   });
 });

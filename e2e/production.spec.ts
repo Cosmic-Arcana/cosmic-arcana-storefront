@@ -84,7 +84,10 @@ test.describe("Feature: a visitor who is not signed in, on the production build"
     await page.goto("/readings");
 
     await expect(page.getByText("Sign in to see readings")).toBeVisible();
-    await expect(page.getByRole("link", { name: "Sign in" }).last()).toHaveAttribute("href", "/login");
+    await expect(page.getByRole("link", { name: "Sign in" }).last()).toHaveAttribute(
+      "href",
+      "/login",
+    );
     expect(await page.content()).not.toContain(secret);
     expect(await forwardedCount(HISTORY_PROXY)).toBe(before);
   });
@@ -153,11 +156,15 @@ test.describe("Feature: a signed-in visitor sees and changes only their own read
     expect(response.status()).toBe(200);
     const reading = await response.json();
     expect(reading.userId).not.toBe(DEMO_USER_ID);
-    expect(reading.userId).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    expect(reading.userId).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+    );
 
     const again = await signedInRequest(baseURL!, A_SUB);
     const second = await (
-      await again.post("/api/spreads", { data: { question: uniqueQuestion("same account"), consent: true } })
+      await again.post("/api/spreads", {
+        data: { question: uniqueQuestion("same account"), consent: true },
+      })
     ).json();
     expect(second.userId).toBe(reading.userId);
     await api.dispose();
@@ -172,8 +179,12 @@ test.describe("Feature: a signed-in visitor sees and changes only their own read
     const aliceQuestion = uniqueQuestion("alice's private question");
     const bobQuestion = uniqueQuestion("bob's private question");
     const made = [
-      await (await alice.post("/api/spreads", { data: { question: aliceQuestion, consent: true } })).json(),
-      await (await bob.post("/api/spreads", { data: { question: bobQuestion, consent: true } })).json(),
+      await (
+        await alice.post("/api/spreads", { data: { question: aliceQuestion, consent: true } })
+      ).json(),
+      await (
+        await bob.post("/api/spreads", { data: { question: bobQuestion, consent: true } })
+      ).json(),
     ];
     await Promise.all(made.map((reading) => waitForHistory([reading.spreadId], reading.userId)));
 
@@ -194,7 +205,9 @@ test.describe("Feature: a signed-in visitor sees and changes only their own read
   }) => {
     const alice = await signedInRequest(baseURL!, A_SUB);
     const secret = uniqueQuestion("alice only");
-    const reading = await (await alice.post("/api/spreads", { data: { question: secret, consent: true } })).json();
+    const reading = await (
+      await alice.post("/api/spreads", { data: { question: secret, consent: true } })
+    ).json();
     await waitForHistory([reading.spreadId], reading.userId);
     const context = await signedInContext(browser, baseURL!, B_SUB);
     const page = await context.newPage();
@@ -213,7 +226,9 @@ test.describe("Feature: a signed-in visitor sees and changes only their own read
     const alice = await signedInRequest(baseURL!, A_SUB);
     const bob = await signedInRequest(baseURL!, B_SUB);
     const reading = await (
-      await alice.post("/api/spreads", { data: { question: uniqueQuestion("not bob's"), consent: true } })
+      await alice.post("/api/spreads", {
+        data: { question: uniqueQuestion("not bob's"), consent: true },
+      })
     ).json();
     await waitForHistory([reading.spreadId], reading.userId);
 
@@ -221,7 +236,9 @@ test.describe("Feature: a signed-in visitor sees and changes only their own read
 
     expect(attempt.status()).toBe(404);
     const stillThere = await (await alice.get("/api/readings")).json();
-    expect(stillThere.items.map((item: { spreadId: string }) => item.spreadId)).toContain(reading.spreadId);
+    expect(stillThere.items.map((item: { spreadId: string }) => item.spreadId)).toContain(
+      reading.spreadId,
+    );
     await alice.dispose();
     await bob.dispose();
   });
@@ -247,7 +264,9 @@ test.describe("Feature: a signed-in visitor sees and changes only their own read
   }) => {
     const alice = await signedInRequest(baseURL!, A_SUB);
     const question = uniqueQuestion("listed in the page");
-    const reading = await (await alice.post("/api/spreads", { data: { question, consent: true } })).json();
+    const reading = await (
+      await alice.post("/api/spreads", { data: { question, consent: true } })
+    ).json();
     await waitForHistory([reading.spreadId], reading.userId);
     const context = await signedInContext(browser, baseURL!, A_SUB);
     const page = await context.newPage();
@@ -265,7 +284,10 @@ test.describe("Feature: a signed-in visitor sees and changes only their own read
   }) => {
     const forged = await newRequest.newContext({
       baseURL,
-      extraHTTPHeaders: { cookie: "__session=not-a-session-this-app-issued", "x-forwarded-for": "10.99.1.1" },
+      extraHTTPHeaders: {
+        cookie: "__session=not-a-session-this-app-issued",
+        "x-forwarded-for": "10.99.1.1",
+      },
     });
 
     const response = await forged.post("/api/spreads", {
@@ -321,7 +343,9 @@ test.describe("Feature: an agent's activity is private to the user it acted for"
     await strangerPage.goto("/agent");
 
     await expect(ownerPage.getByRole("button", { name: new RegExp(agent) })).toBeVisible();
-    await expect(strangerPage.getByRole("heading", { name: "Agent activity", level: 1 })).toBeVisible();
+    await expect(
+      strangerPage.getByRole("heading", { name: "Agent activity", level: 1 }),
+    ).toBeVisible();
     expect(await strangerPage.content()).not.toContain(agent);
     await owner.close();
     await stranger.close();
