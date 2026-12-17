@@ -55,8 +55,13 @@ export const fetchHistoryPage = async (accessToken: string): Promise<SpreadHisto
   if (!base) {
     throw new Error("HISTORY_BASE_URL is not set");
   }
+  const { currentCorrelationId } = await import("./correlation.ts");
   const response = await fetch(`${base}/spread-history`, {
-    headers: { accept: "application/json", authorization: `Bearer ${accessToken}` },
+    headers: {
+      accept: "application/json",
+      authorization: `Bearer ${accessToken}`,
+      "x-correlation-id": await currentCorrelationId(),
+    },
     cache: "no-store",
     signal: AbortSignal.timeout(Number(process.env.HISTORY_TIMEOUT_MS ?? 5_000)),
   });
